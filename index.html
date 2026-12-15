@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Origami Banana shop</title>
+<meta name="claude:search" content="A modern shop page with a bright yellow background and a white menu bar holding an Origami Banana picture and a cart button. Six white product cards each show a photo of a paper origami model (magic cube, frog, starbox, crane, ninja star, banana), its name and a blue Add to cart button, and the cart opens as a side menu where quantities can be changed, up to three items in total. Checkout asks for the buyer's name, whether they go to Deerfield Elementary School and their grade (3rd or 4th) and class code, then confirms delivery on the next school day. A starter layout for an online store or product listing.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&display=swap">
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #ffe11a;        /* bright yellow page background */
+    --card: #ffffff;
+    --ink: #1b1a16;
+    --frame: #f4f3ee;     /* empty image area */
+    --blue: #1557ff;      /* Add to cart button */
+    --blue-dark: #0d43d1;
+  }
+  * { box-sizing: border-box; min-width: 0; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 16px/1.5 Outfit, system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  .menu {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: #ffffff;
+    box-shadow: 0 2px 16px rgb(90 70 0 / .14);
+  }
+  .bar, .cards {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding-inline: clamp(16px, 4vw, 40px);
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-block: 10px;
+  }
+  .bar img {
+    display: block;
+    width: auto;
+    height: clamp(64px, 9vw, 84px);
+    border-radius: 14px;
+  }
+  .cart {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 48px;
+    padding: 8px 14px;
+    border: 0;
+    border-radius: 16px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-size: 17px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .cart:hover, .icon:hover { background: var(--frame); }
+  .cart svg { width: 26px; height: 26px; }
+  svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  #count {
+    min-width: 28px;
+    padding: 2px 8px;
+    border-radius: 14px;
+    background: var(--blue);
+    color: #ffffff;
+    font-size: 15px;
+    text-align: center;
+  }
+
+  /* Three cards per row; two on tablets, one on phones */
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(16px, 2.4vw, 28px);
+    padding-block: clamp(20px, 4vw, 48px);
+  }
+  .card {
+    display: flex;
+    flex-direction: column;
+    padding: clamp(10px, 1.2vw, 16px);
+    background: var(--card);
+    border-radius: 28px;
+    box-shadow: 0 1px 2px rgb(90 70 0 / .12), 0 12px 28px rgb(90 70 0 / .14);
+    transition: transform .2s, box-shadow .2s;
+  }
+  .card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 2px 4px rgb(90 70 0 / .12), 0 20px 40px rgb(90 70 0 / .2);
+  }
+  .image {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border-radius: 18px;
+    background: var(--frame);
+    color: #b5b1a2;
+  }
+  .image svg { width: 56px; }
+  /* Put an <img> inside .image and it fills the frame */
+  .image img { width: 100%; height: 100%; object-fit: cover; }
+  .card h2 {
+    margin: 18px 6px 14px;
+    font-size: clamp(19px, 2vw, 24px);
+    font-weight: 600;
+    line-height: 1.2;
+  }
+  .add {
+    min-height: 48px;
+    margin-top: auto;
+    padding: 10px 20px;
+    border: 0;
+    border-radius: 16px;
+    background: var(--blue);
+    color: #ffffff;
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background .15s;
+  }
+  .add:hover, .add:active { background: var(--blue-dark); }
+  .add[aria-disabled="true"] { background: #dfe7ff; color: #24408f; cursor: not-allowed; }
+  .icon[aria-disabled="true"] { opacity: .35; cursor: not-allowed; }
+  button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+  /* Cart side menu */
+  html:has(.drawer[open]) { overflow: hidden; }
+  .drawer {
+    width: min(420px, 100%);
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0 0 0 auto;
+    padding: 0;
+    border: 0;
+    background: #ffffff;
+    color: inherit;
+    box-shadow: -12px 0 40px rgb(60 45 0 / .25);
+  }
+  .drawer[open] { display: flex; flex-direction: column; animation: slide .25s ease-out; }
+  .drawer::backdrop { background: rgb(27 26 22 / .45); }
+  @keyframes slide { from { transform: translateX(100%); } }
+  .drawer header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 16px 12px 24px;
+  }
+  .drawer h2 { margin: 0; font-size: 26px; font-weight: 600; line-height: 1.2; }
+  .icon {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 14px;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+  }
+  .icon svg { width: 20px; height: 20px; }
+  #items { flex: 1; overflow-y: auto; margin: 0; padding: 4px 24px 24px; list-style: none; }
+  #items li {
+    display: grid;
+    grid-template-columns: 84px minmax(0, 1fr);
+    gap: 4px 16px;
+    align-items: center;
+    padding-block: 16px;
+    border-top: 1px solid #e8e6dd;
+  }
+  #items .image { grid-row: span 2; aspect-ratio: 1; }
+  #items .image svg { width: 32px; }
+  #items h3 { margin: 0; font-size: 18px; font-weight: 500; line-height: 1.3; }
+  .qty { display: flex; align-items: center; gap: 4px; }
+  .qty .icon { background: var(--frame); }
+  .qty .icon:hover { background: #e8e6dd; }
+  .qty span { min-width: 32px; text-align: center; font-weight: 500; }
+  .qty .remove {
+    min-height: 44px;
+    margin-left: auto;
+    padding: 0 4px;
+    border: 0;
+    background: none;
+    color: var(--blue);
+    font: inherit;
+    cursor: pointer;
+  }
+  #full { margin: 0 24px 16px; padding: 12px 16px; border-radius: 14px; background: var(--bg); font-weight: 500; }
+  #empty { margin: auto; padding: 24px; text-align: center; font-size: 18px; }
+  #empty svg { display: block; width: 56px; margin: 0 auto 12px; color: #b5b1a2; }
+  [hidden] { display: none !important; }
+
+  /* Cart footer */
+  .drawer footer { padding: 16px 24px 24px; border-top: 1px solid #e8e6dd; }
+  .big {
+    width: 100%;
+    min-height: 56px;
+    padding: 12px 24px;
+    border: 0;
+    border-radius: 18px;
+    background: var(--blue);
+    color: #ffffff;
+    font: inherit;
+    font-size: 19px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .15s;
+  }
+  .big:hover { background: var(--blue-dark); }
+  .big:disabled { background: #dfe7ff; color: #24408f; cursor: not-allowed; }
+
+  /* Checkout and confirmation pages */
+  .page {
+    max-width: 720px;
+    margin: clamp(20px, 4vw, 48px) auto;
+    padding: clamp(24px, 4vw, 40px);
+    background: var(--card);
+    border-radius: 28px;
+    box-shadow: 0 1px 2px rgb(90 70 0 / .12), 0 12px 28px rgb(90 70 0 / .14);
+  }
+  .wrap { padding-inline: clamp(16px, 4vw, 40px); }
+  .page h1 { margin: 0 0 20px; font-size: clamp(32px, 5vw, 44px); font-weight: 600; line-height: 1.05; }
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    margin: 0 0 8px -6px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: 12px;
+    background: none;
+    color: var(--blue);
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .back:hover { background: var(--frame); }
+  .back svg { width: 18px; height: 18px; }
+  .summary { margin: 0 0 28px; padding: 0; list-style: none; }
+  .summary li {
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr) auto;
+    gap: 16px;
+    align-items: center;
+    padding-block: 10px;
+    border-bottom: 1px solid #e8e6dd;
+  }
+  .summary .image { aspect-ratio: 1; border-radius: 12px; }
+  .summary .image svg { width: 24px; }
+  .summary strong { font-weight: 500; }
+  .field { display: grid; gap: 8px; margin: 0 0 24px; padding: 0; border: 0; }
+  .field > label, .field legend { padding: 0; font-size: 18px; font-weight: 500; }
+  .field input[type=text], .field select {
+    width: 100%;
+    min-height: 52px;
+    padding: 10px 16px;
+    border: 2px solid #dcd9cc;
+    border-radius: 14px;
+    background: #ffffff;
+    color: inherit;
+    font: inherit;
+    font-size: 17px;
+  }
+  .field select {
+    appearance: none;
+    padding-right: 48px;
+    background: #ffffff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231b1a16' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 16px center / 20px;
+  }
+  .field input:focus, .field select:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px #c9d7ff; }
+  .choices { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
+  .choices label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 52px;
+    padding: 10px 22px 10px 16px;
+    border: 2px solid #dcd9cc;
+    border-radius: 14px;
+    font-size: 17px;
+    cursor: pointer;
+  }
+  .choices input { width: 22px; height: 22px; margin: 0; accent-color: var(--blue); }
+  .choices label:has(:checked) { border-color: var(--blue); background: #eef3ff; }
+  .choices label:has(:focus-visible) { box-shadow: 0 0 0 3px #c9d7ff; }
+  .problem { margin: 0 0 16px; padding: 12px 16px; border-radius: 14px; background: #ffe3df; color: #8a1c10; font-weight: 500; }
+  .done { text-align: center; }
+  .done svg.tick { width: 72px; height: 72px; margin: 0 auto 16px; padding: 16px; border-radius: 50%; background: var(--blue); color: #ffffff; stroke-width: 3; }
+  .done p { max-width: 30em; margin: 0 auto 28px; font-size: 20px; }
+  .done .summary { text-align: start; }
+
+  @media (max-width: 900px) {
+    .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 640px) {
+    .cards { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .card, .add { transition: none; }
+    .drawer[open] { animation: none; }
+    .card:hover { transform: none; }
+  }
+</style>
+</head>
+<body>
+<header class="menu">
+  <div class="bar">
+    <img src="origami-banana.webp" alt="Origami Banana" width="1672" height="941">
+    <button type="button" class="cart" id="open-cart" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h3l2.6 12h10.8L21 7H6"/><circle cx="9" cy="20" r="1"/><circle cx="17" cy="20" r="1"/></svg>
+      Cart <span id="count" role="status">0</span>
+    </button>
+  </div>
+</header>
+<main class="cards">
+  <article class="card">
+    <div class="image"><img src="images/magic-cube.jpg" alt="A blue and black origami magic cube, open and folded flat" width="488" height="366"></div>
+    <h2>Magic cube</h2>
+    <button type="button" class="add">Add to cart</button>
+  </article>
+  <article class="card">
+    <div class="image"><img src="images/frog.jpg" alt="A white origami frog" width="488" height="366"></div>
+    <h2>Frog</h2>
+    <button type="button" class="add">Add to cart</button>
+  </article>
+  <article class="card">
+    <div class="image"><img src="images/starbox.jpg" alt="A dark blue origami star box" width="488" height="366"></div>
+    <h2>Starbox</h2>
+    <button type="button" class="add">Add to cart</button>
+  </article>
+  <article class="card">
+    <div class="image"><img src="images/crane.jpg" alt="A yellow origami crane" width="488" height="366"></div>
+    <h2>Crane</h2>
+    <button type="button" class="add">Add to cart</button>
+  </article>
+  <article class="card">
+    <div class="image"><img src="images/ninja-star.jpg" alt="A white origami ninja star" width="488" height="366"></div>
+    <h2>Ninja Star</h2>
+    <button type="button" class="add">Add to cart</button>
+  </article>
+  <article class="card">
+    <div class="image"><img src="images/signature-banana.jpg" alt="A yellow origami banana with an orange tip" width="488" height="366"></div>
+    <h2>Signature Banana</h2>
+    <button type="button" class="add">Add to cart</button>
+  </article>
+</main>
+<div class="wrap" id="checkout" hidden>
+  <section class="page" aria-labelledby="checkout-title">
+    <button type="button" class="back" data-go="shop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>Back to shop</button>
+    <h1 id="checkout-title" tabindex="-1">Checkout</h1>
+    <ul class="summary" id="summary"></ul>
+    <form id="order">
+      <div class="field">
+        <label for="name">What is your name?</label>
+        <input type="text" id="name" name="name" autocomplete="name" required>
+      </div>
+      <fieldset class="field">
+        <legend>Are you in Deerfield Elementary School?</legend>
+        <div class="choices">
+          <label><input type="radio" name="deerfield" id="deerfield-yes" value="Yes" required> Yes</label>
+          <label><input type="radio" name="deerfield" id="deerfield-no" value="No"> No</label>
+        </div>
+      </fieldset>
+      <div class="field">
+        <label for="grade">What grade are you in?</label>
+        <select id="grade" name="grade" required>
+          <option value="" selected disabled>Choose your grade</option>
+          <option value="3rd grade">3rd grade</option>
+          <option value="4th grade">4th grade</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="class-code">What's your class code?</label>
+        <input type="text" id="class-code" name="classCode" autocomplete="off" required>
+      </div>
+      <p id="send-problem" class="problem" role="alert" hidden>Your order couldn't be sent. Check that you're connected to the internet, then press Checkout again.</p>
+      <button type="submit" class="big">Checkout</button>
+    </form>
+  </section>
+</div>
+<div class="wrap" id="done" hidden>
+  <section class="page done" aria-labelledby="done-title">
+    <svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+    <h1 id="done-title" tabindex="-1">Thank you<span id="done-name"></span>!</h1>
+    <p>We will deliver your order to you at the next school day.</p>
+    <ul class="summary" id="done-items"></ul>
+    <button type="button" class="big" data-go="shop">Back to shop</button>
+  </section>
+</div>
+<dialog class="drawer" id="drawer" aria-labelledby="cart-title">
+  <header>
+    <h2 id="cart-title">Your cart</h2>
+    <button type="button" class="icon" id="close-cart" aria-label="Close cart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg></button>
+  </header>
+  <p id="empty">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h3l2.6 12h10.8L21 7H6"/><circle cx="9" cy="20" r="1"/><circle cx="17" cy="20" r="1"/></svg>
+    Your cart is empty
+  </p>
+  <p id="full" role="status" hidden></p>
+  <ul id="items" hidden></ul>
+  <footer><button type="button" class="big" id="to-checkout">Checkout</button></footer>
+</dialog>
+<script>
+{
+  // The cart lives in memory only: a reload empties it.
+  // Each order is sent to the "Origami Banana orders" Google Form, in the background.
+  const FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSfjV99KtNr1MR9ZSz-xU4sTdMHD-A9Gy5CWeVokTaCYoygX6A/formResponse';
+  const FIELDS = { // form question -> its entry code
+    name: 'entry.59717433',
+    deerfield: 'entry.1676471431',
+    grade: 'entry.1967548991',
+    classCode: 'entry.2089521326',
+    order: 'entry.1143028572',
+  };
+  const MAX_ITEMS = 3; // most items the cart can hold in total
+  const $ = id => document.getElementById(id);
+  const cards = [...document.querySelectorAll('.card')];
+  const cart = new Map(); // card index -> quantity
+  const drawer = $('drawer'), list = $('items');
+
+  const total = () => [...cart.values()].reduce((a, b) => a + b, 0);
+
+  const isFull = () => total() >= MAX_ITEMS;
+
+  const row = (index, qty) => {
+    const li = document.createElement('li');
+    li.dataset.index = index;
+    li.innerHTML = `<h3></h3>
+      <div class="qty">
+        <button type="button" class="icon" data-act="less" aria-label="Decrease quantity"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+        <span></span>
+        <button type="button" class="icon" data-act="more" aria-label="Increase quantity"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
+        <button type="button" class="remove" data-act="remove">Remove</button>
+      </div>`;
+    li.prepend(cards[index].querySelector('.image').cloneNode(true));
+    li.querySelector('h3').textContent = cards[index].querySelector('h2').textContent;
+    li.querySelector('.qty span').textContent = qty;
+    li.querySelector('[data-act="more"]').setAttribute('aria-disabled', isFull());
+    return li;
+  };
+
+  const label = () => isFull() ? 'Cart is full' : 'Add to cart';
+
+  const render = () => {
+    $('count').textContent = total();
+    list.replaceChildren(...[...cart].map(([index, qty]) => row(index, qty)));
+    list.hidden = cart.size === 0;
+    $('empty').hidden = cart.size > 0;
+    $('full').hidden = !isFull();
+    $('full').textContent = `Your cart is full. The maximum is ${MAX_ITEMS} items.`;
+    $('to-checkout').disabled = cart.size === 0;
+    for (const button of document.querySelectorAll('.add')) {
+      button.setAttribute('aria-disabled', isFull());
+      if (!button.dataset.added) button.textContent = label();
+    }
+  };
+
+  cards.forEach((card, index) => {
+    const button = card.querySelector('.add');
+    let timer;
+    button.addEventListener('click', () => {
+      if (isFull()) return;
+      cart.set(index, (cart.get(index) || 0) + 1);
+      button.dataset.added = 'yes';
+      render();
+      button.textContent = 'Added';
+      clearTimeout(timer);
+      timer = setTimeout(() => { delete button.dataset.added; button.textContent = label(); }, 1200);
+    });
+  });
+
+  list.addEventListener('click', event => {
+    const button = event.target.closest('[data-act]');
+    if (!button) return;
+    const index = Number(button.closest('li').dataset.index), act = button.dataset.act;
+    if (act === 'more' && isFull()) return;
+    const qty = act === 'remove' ? 0 : cart.get(index) + (act === 'more' ? 1 : -1);
+    if (qty > 0) cart.set(index, qty); else cart.delete(index);
+    render();
+    // The rows were rebuilt, so put keyboard focus back where it was
+    (list.querySelector(`li[data-index="${index}"] [data-act="${act}"]`) || $('close-cart')).focus();
+  });
+
+  $('open-cart').addEventListener('click', () => drawer.showModal());
+  $('close-cart').addEventListener('click', () => drawer.close());
+  // A click on the dimmed page closes the menu; Escape does too
+  drawer.addEventListener('click', event => {
+    if (event.target === drawer && event.clientX < drawer.getBoundingClientRect().left) drawer.close();
+  });
+
+  // ----- Pages: shop, checkout, done -----
+  const pages = { shop: document.querySelector('main.cards'), checkout: $('checkout'), done: $('done') };
+  const show = name => {
+    for (const [key, el] of Object.entries(pages)) el.hidden = key !== name;
+    scrollTo(0, 0);
+    const heading = pages[name].querySelector('h1');
+    if (heading) heading.focus({ preventScroll: true });
+  };
+
+  // Order lines with picture, name and quantity, for checkout and confirmation
+  const summary = () => [...cart].map(([index, qty]) => {
+    const li = document.createElement('li');
+    li.innerHTML = '<strong></strong><span></span>';
+    li.prepend(cards[index].querySelector('.image').cloneNode(true));
+    li.querySelector('strong').textContent = cards[index].querySelector('h2').textContent;
+    li.querySelector('span').textContent = '× ' + qty;
+    return li;
+  });
+
+  $('to-checkout').addEventListener('click', () => {
+    if (!cart.size) return;
+    drawer.close();
+    $('summary').replaceChildren(...summary());
+    show('checkout');
+  });
+
+  const submit = document.querySelector('#order [type=submit]');
+  const problem = $('send-problem');
+
+  $('order').addEventListener('submit', async event => {
+    event.preventDefault();
+    if (!cart.size) return show('shop');
+    if (submit.disabled) return;
+    const name = $('name').value.trim();
+    // Spaces alone don't count as an answer
+    for (const id of ['name', 'class-code']) {
+      if (!$(id).value.trim()) { $(id).value = ''; $('order').reportValidity(); return; }
+    }
+    const form = new FormData($('order'));
+    const body = new URLSearchParams({
+      [FIELDS.name]: name,
+      [FIELDS.deerfield]: form.get('deerfield'),
+      [FIELDS.grade]: form.get('grade'),
+      [FIELDS.classCode]: $('class-code').value.trim(),
+      [FIELDS.order]: [...cart].map(([index, qty]) => cards[index].querySelector('h2').textContent + ' x' + qty).join(', '),
+    });
+
+    submit.disabled = true;
+    submit.textContent = 'Sending your order…';
+    problem.hidden = true;
+    try {
+      // Google doesn't let websites read its reply, so this only fails when the order can't be sent at all
+      await fetch(FORM_URL, { method: 'POST', mode: 'no-cors', body });
+    } catch {
+      problem.hidden = false;
+      return;
+    } finally {
+      submit.disabled = false;
+      submit.textContent = 'Checkout';
+    }
+
+    $('done-name').textContent = ', ' + name;
+    $('done-items').replaceChildren(...summary());
+    cart.clear();
+    render();
+    $('order').reset();
+    show('done');
+  });
+
+  for (const button of document.querySelectorAll('[data-go]')) {
+    button.addEventListener('click', () => show(button.dataset.go));
+  }
+
+  render();
+}
+</script>
+</body>
+</html>
