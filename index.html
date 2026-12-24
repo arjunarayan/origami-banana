@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Origami Banana shop</title>
-<meta name="claude:search" content="A password-protected modern shop page with a bright yellow background and a white menu bar holding an Origami Banana picture and a cart button. White product cards each show a photo of a paper origami model (magic cube, frog, starbox, crane, ninja star, banana, balloon, spear; the frog has a play button that opens a short video), its name and a blue Add to cart button, and the cart opens as a side menu where quantities can be changed, up to three items in total. Checkout asks for the buyer's name, whether they go to Deerfield Elementary School and their grade (3rd or 4th), a size (small, medium or large) and class code, then confirms delivery on the next school day. A starter layout for an online store or product listing.">
+<meta name="claude:search" content="A password-protected modern shop page with a bright yellow background and a white menu bar holding an Origami Banana picture and a cart button. White product cards each show a photo of a paper origami model (magic cube, frog, starbox, crane, ninja star, banana, balloon, spear; the frog and spear have play buttons that open short videos), its name and a blue Add to cart button, and the cart opens as a side menu where quantities can be changed, up to three items in total. Checkout asks for the buyer's name, whether they go to Deerfield Elementary School and their grade (3rd or 4th), a size (small, medium or large) and class code, then confirms delivery on the next school day. A starter layout for an online store or product listing.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&display=swap">
 <style>
   :root {
@@ -446,7 +446,9 @@
     <button type="button" class="add">Add to cart</button>
   </article>
   <article class="card">
-    <div class="image"><img src="images/spear.jpg" alt="A white origami paper spear" width="976" height="732"></div>
+    <div class="image"><img src="images/spear.jpg" alt="A white origami paper spear" width="976" height="732">
+      <button type="button" class="play" data-video="videos/spear.mp4" aria-label="Play the Spear video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg></button>
+    </div>
     <h2>Spear</h2>
     <button type="button" class="add">Add to cart</button>
   </article>
